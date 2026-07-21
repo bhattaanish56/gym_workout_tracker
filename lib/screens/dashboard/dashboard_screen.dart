@@ -139,7 +139,7 @@ class _DashboardView extends StatelessWidget {
               ElevatedButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlanEditorScreen())),
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.orangePrimary),
-                child: const Text("Create Workout Plan"),
+                child: const Text("Create Workout Plan", style: TextStyle(color: Colors.white)),
               ),
             ],
           ),
