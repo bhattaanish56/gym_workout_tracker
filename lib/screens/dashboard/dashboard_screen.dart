@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_strings.dart';
+import '../../models/workout_plan.dart';
+import '../../providers/workout_plan_provider.dart';
 import '../exercises/exercise_library_screen.dart';
+import '../plans/workout_plans_screen.dart';
+import '../plans/plan_editor_screen.dart';
 
 /// Premium fitness Home Dashboard.
 class DashboardScreen extends StatefulWidget {
@@ -60,7 +65,7 @@ class _DashboardView extends StatelessWidget {
             const SizedBox(height: 24),
             _buildStreakCard(),
             const SizedBox(height: 24),
-            _buildTodayWorkout(),
+            _buildWorkoutPlanSection(context),
             const SizedBox(height: 24),
             _buildStats(),
             const SizedBox(height: 24),
@@ -95,7 +100,7 @@ class _DashboardView extends StatelessWidget {
         ),
       );
 
-  Widget _buildTodayWorkout() => Card(
+  Widget _buildActivePlanCard(BuildContext context, WorkoutPlan activePlan) => Card(
         color: AppColors.orangePrimary.withValues(alpha: 0.1),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: AppColors.orangePrimary)),
         child: Padding(
@@ -103,17 +108,43 @@ class _DashboardView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("Today's Intensity", style: GoogleFonts.poppins(color: AppColors.orangePrimary, fontWeight: FontWeight.bold)),
+              Text("Active Plan", style: GoogleFonts.poppins(color: AppColors.orangePrimary, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
-              Text("Full Body Power", style: GoogleFonts.poppins(fontSize: 22, fontWeight: FontWeight.bold)),
+              Text(activePlan.name, style: GoogleFonts.poppins(fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
-              Text("45 Minutes", style: GoogleFonts.poppins(color: Colors.white70)),
+              Text("${activePlan.exercises.length} Exercises | ${activePlan.estimatedDuration} mins", style: GoogleFonts.poppins(color: Colors.white70)),
               const SizedBox(height: 16),
               ElevatedButton(onPressed: () {}, style: ElevatedButton.styleFrom(backgroundColor: AppColors.orangePrimary), child: const Text("Start Workout", style: TextStyle(color: Colors.white))),
             ],
           ),
         ),
       );
+
+  Widget _buildEmptyPlanCard(BuildContext context) => Card(
+        color: AppColors.darkCard,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            children: [
+              const Text("No active workout plan", style: TextStyle(color: Colors.white70)),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlanEditorScreen())),
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.orangePrimary),
+                child: const Text("Create Workout Plan"),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _buildWorkoutPlanSection(BuildContext context) {
+    final activePlan = Provider.of<WorkoutPlanProvider>(context, listen: true).activePlan;
+    return activePlan != null 
+      ? _buildActivePlanCard(context, activePlan)
+      : _buildEmptyPlanCard(context);
+  }
 
   Widget _buildStats() => Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -146,7 +177,12 @@ class _DashboardView extends StatelessWidget {
             );
           }),
           _buildActionButton("BMI Calc", Icons.calculate, () {}),
-          _buildActionButton("Plans", Icons.calendar_today, () {}),
+          _buildActionButton("Plans", Icons.calendar_today, () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const WorkoutPlansScreen()),
+            );
+          }),
           _buildActionButton("Progress", Icons.show_chart, () {}),
         ],
       );
