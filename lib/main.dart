@@ -5,6 +5,7 @@ import 'constants/app_strings.dart';
 import 'screens/splash/splash_screen.dart';
 import 'providers/exercise_provider.dart';
 import 'providers/workout_plan_provider.dart';
+import 'providers/profile_provider.dart';
 
 void main() {
   runApp(
@@ -12,6 +13,7 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => ExerciseProvider()),
         ChangeNotifierProvider(create: (_) => WorkoutPlanProvider()),
+        ChangeNotifierProvider(create: (_) => ProfileProvider()),
       ],
       child: const GymWorkoutTrackerApp(),
     ),

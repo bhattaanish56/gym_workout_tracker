@@ -5,9 +5,11 @@ import '../../constants/app_colors.dart';
 import '../../constants/app_strings.dart';
 import '../../models/workout_plan.dart';
 import '../../providers/workout_plan_provider.dart';
+import '../../providers/profile_provider.dart';
 import '../exercises/exercise_library_screen.dart';
 import '../plans/workout_plans_screen.dart';
 import '../plans/plan_editor_screen.dart';
+import '../profile/profile_screen.dart';
 
 /// Premium fitness Home Dashboard.
 class DashboardScreen extends StatefulWidget {
@@ -24,7 +26,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     const _DashboardView(),
     const ExerciseLibraryScreen(),
     const _PlaceholderView(title: AppStrings.bmi),
-    const _PlaceholderView(title: AppStrings.profile),
+    const ProfileScreen(),
   ];
 
   @override
@@ -78,12 +80,17 @@ class _DashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildGreeting() => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text("Good Morning, Alex", style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textWhite)),
-          Text("Keep pushing your limits today!", style: GoogleFonts.poppins(color: Colors.white70)),
-        ],
+  Widget _buildGreeting() => Consumer<ProfileProvider>(
+        builder: (context, profileProvider, child) {
+          final name = profileProvider.profile.name;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("Good Morning, $name", style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textWhite)),
+              Text("Keep pushing your limits today!", style: GoogleFonts.poppins(color: Colors.white70)),
+            ],
+          );
+        },
       );
 
   Widget _buildStreakCard() => Card(
