@@ -16,13 +16,24 @@ class Exercise {
   });
 
   factory Exercise.fromJson(Map<String, dynamic> json) {
+    String name = 'Exercise ${json['id']}';
+    String description = json['description'] ?? '';
+
+    if (json.containsKey('translations') && json['translations'] is List) {
+        final translations = json['translations'] as List;
+        final english = translations.firstWhere((t) => t['language'] == 2, orElse: () => null);
+        if (english != null) {
+            name = english['name'] ?? name;
+            description = english['description'] ?? description;
+        }
+    }
+    
     return Exercise(
-      id: json['id'],
-      name: json['name'],
-      muscleGroup: (json['category'] != null) ? json['category']['name'] : 'Unknown',
-      description: json['description'],
-      equipment: (json['equipment'] != null && json['equipment'].isNotEmpty) 
-          ? json['equipment'][0]['name'] : 'Bodyweight',
+      id: json['id'] as int,
+      name: name,
+      muscleGroup: 'Unknown',
+      description: description,
+      equipment: 'Bodyweight',
       difficulty: 'Unknown',
     );
   }
